@@ -356,6 +356,45 @@
             height: 100%
         }
 
+        .hist {
+            transition: opacity .25s
+        }
+
+        .hist.dim {
+            opacity: .4
+        }
+
+        button.busy {
+            position: relative;
+            padding-right: 36px
+        }
+
+        button.busy::after {
+            content: '';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            margin-top: -7px;
+            border: 2px solid currentColor;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: sp .7s linear infinite
+        }
+
+        @keyframes sp {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            button.busy::after {
+                animation-duration: 2.5s
+            }
+        }
+
         .note {
             margin-top: 14px;
             font-size: .8rem;
@@ -452,7 +491,7 @@
                         <div class="lbl">ความชื้นอากาศ</div>
                     </div>
                     <div>
-                        <div class="big"><span id="lx">–</span><span class="unit"> klux</span></div>
+                        <div class="big"><span id="lx">–</span><span class="unit" id="lxU"> lux</span></div>
                         <div class="lbl">ความเข้มแสง</div>
                     </div>
                 </div>
@@ -480,11 +519,11 @@
                 <ul id="ev"></ul>
             </section>
             <div class="sec wide">
-                <h2>📈 ข้อมูลย้อนหลัง</h2>
+                <h2>📈 ข้อมูลย้อนหลัง</h2><span class="sub" id="ld" role="status"></span>
                 <div class="tabs" role="group" aria-label="ช่วงเวลากราฟ"><button data-r="1h">1 ชั่วโมง</button><button
                         data-r="24h" class="act">24 ชั่วโมง</button><button data-r="7d">7 วัน</button></div>
             </div>
-            <section class="card wide">
+            <section class="card wide hist">
                 <h2>ความชื้นดินย้อนหลัง (เขียว = A, ฟ้า = B, เส้นประ = เกณฑ์เริ่มรด)</h2><svg viewBox="0 0 300 90"
                     preserveAspectRatio="none">
                     <line id="gTh" x1="0" x2="300" y1="86" y2="86" stroke="var(--warn)" stroke-dasharray="4" />
@@ -493,7 +532,7 @@
                 </svg>
                 <div class="row"><span id="x0"></span><span id="x1"></span></div>
             </section>
-            <section class="card wide">
+            <section class="card wide hist">
                 <h2>ประวัติอากาศและแสง</h2>
                 <div class="trio">
                     <div>
@@ -509,14 +548,14 @@
                         <div class="lbl" id="rH"></div>
                     </div>
                     <div>
-                        <div class="lbl">ความเข้มแสง (klux)</div><svg viewBox="0 0 300 90" preserveAspectRatio="none">
+                        <div class="lbl">ความเข้มแสง (lux)</div><svg viewBox="0 0 300 90" preserveAspectRatio="none">
                             <polyline id="gL" fill="none" stroke="var(--leaf)" stroke-width="2" />
                         </svg>
                         <div class="lbl" id="rL"></div>
                     </div>
                 </div>
             </section>
-            <section class="card wide">
+            <section class="card wide hist">
                 <h2>น้ำที่ใช้รายวัน (ฟ้า = โซน A, เขียว = โซน B, ส้ม = หมอก)</h2>
                 <div id="days"></div>
             </section>
@@ -529,8 +568,8 @@
     </main>
     <script>
         /* ===== ตั้งค่า ===== */
-        // แนะนำให้ใช้ลิงก์ Deployment แบบ .../exec (ลิงก์ echo?user_content_key อาจหมดอายุและเลือกช่วงเวลาจากฝั่ง Script ไม่ได้)
-        const API_URL = 'https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuoRaonVrGgmTn4FogJAh34Gi10PuC-sRYFJkuefCOnFbnboMDK99cjwiWisX2ftsdyI3ycvpHcqG1mzmxhbdoTAtwT0hlI4ATMlLLttbzVpqEv9kz9YAFaCMmnABMiA3_NSq9RX2Ug1q4-MAM4kxsgI3RsoVMKGhRIZ0Zyu-62y65kQaXAHh9Nl4D9Ad_SucB0iDo2kkrX6vKMKGR2-wYemT_DImcmpxqLP9UjfTl-aP9deoi9W54hHtFWc9d6LIb00dFfGUaYmxiqV1WJxqrJuvTsxmw&lib=MM6V4KPgaVEpC6MTrW2Q0tbiO3dVEY5sC';
+        // ลิงก์ Deployment แบบ .../exec: หน้าเว็บจะต่อ ?range=1h / 24h / 7d ให้เอง
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwOivt6us3Lek93JuSutk_qpwQaBiFzb2YlyUzm-mQtSObnU8802jTFUBf76B737Sbk/exec';
         const REFRESH_MS = 60000;
         const WIN = { '1h': 3600, '24h': 86400, '7d': 604800 };
         /* ================== */
@@ -538,8 +577,32 @@
         const $ = id => document.getElementById(id);
         let range = '24h', last = null, fail = false;
 
-        const sec = x => { if (x === null || x === undefined || x === '') return null; if (typeof x === 'string' && isNaN(+x)) { const d = Date.parse(x); return isNaN(d) ? null : d / 1000; } x = +x; return x > 1e12 ? x / 1000 : x; };
+        const sec = x => {
+            if (x === null || x === undefined || x === '') return null;
+            if (x instanceof Date) return x.getTime() / 1000;
+            if (typeof x === 'string' && isNaN(+x)) {
+                x = x.replace(/\s*\(.*\)\s*$/, '');
+                const m = x.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+                if (m) { let y = +m[3]; if (y > 2400) y -= 543; return new Date(y, +m[2] - 1, +m[1], +(m[4] || 0), +m[5] || 0, +(m[6] || 0)).getTime() / 1000; }
+                const d = Date.parse(x); return isNaN(d) ? null : d / 1000;
+            }
+            x = +x; return x > 1e12 ? x / 1000 : x;
+        };
         const on = v => v === true || v === 1 || v === '1' || /^(on|true|open)$/i.test(String(v));
+        function resolveTs(rows, ref, off) {
+            const out = new Array(rows.length); let prev = ref + 120, day = Math.floor((ref + off) / 86400) * 86400;
+            for (let i = rows.length - 1; i >= 0; i--) {
+                const p = rows[i] || {}, raw = p.ts ?? p.t ?? p.time ?? p.timestamp; let t = null;
+                const m = typeof raw === 'string' ? raw.trim().match(/^(?:(\d{1,2})-(\d{1,2})\s+)?(\d{1,2}):(\d{2})(?::(\d{2}))?$/) : null;
+                if (m) {
+                    const hms = m[3] * 3600 + m[4] * 60 + (+m[5] || 0);
+                    if (m[1]) { const y = new Date((ref + off) * 1000).getUTCFullYear(); t = Date.UTC(y, m[1] - 1, +m[2]) / 1000 + hms - off; if (t > ref + 86400) t = Date.UTC(y - 1, m[1] - 1, +m[2]) / 1000 + hms - off; }
+                    else { t = day + hms - off; while (t > prev + 60) { day -= 86400; t = day + hms - off; } }
+                } else t = sec(raw);
+                out[i] = t; if (t !== null) prev = t;
+            }
+            return out;
+        }
         function norm(r) {
             r = r || {};
             const T = r.telemetry || {}, S = T.sensors || {}, A = T.actuators || {}, ND = T.nodes || {}, W = T.water_today_l || {}, st = r.state || {}, cr = st.crop || {}, cu = st.custom_threshold || {}, h = r.history || {};
@@ -549,9 +612,11 @@
             const custom = { on: cu.enabled === true || cu.enabled === 'true', lo: cu.start_water_pct, hi: cu.stop_water_pct };
             const th = (custom.on && mode === 'manual') ? { lo: custom.lo, hi: custom.hi } : { lo: crop.lo, hi: crop.hi };
             const map = { soilA: 'soil_a', soilB: 'soil_b', temp: 'air_temp', hum: 'air_hum', lux: 'light_lux' }, sr = {}, hs = h.series;
+            const tzm = String(r.updated_at).match(/GMT([+-])(\d{2})(\d{2})/), off = tzm ? (tzm[1] === '-' ? -1 : 1) * (+tzm[2] * 3600 + +tzm[3] * 60) : 25200;
+            const ref = sec(r.updated_at) ?? Date.now() / 1000, rts = Array.isArray(hs) ? resolveTs(hs, ref, off) : [];
             for (const k in map) {
                 let a = [];
-                if (Array.isArray(hs)) a = hs.map(p => ({ t: sec(p.ts ?? p.t ?? p.time ?? p.timestamp), v: N(p[map[k]]) }));
+                if (Array.isArray(hs)) a = hs.map((p, i) => ({ t: rts[i], v: N(p[map[k]] ?? (p.sensors || {})[map[k]]) }));
                 else if (hs && typeof hs === 'object') { const x = hs[k] || hs[map[k]]; if (Array.isArray(x)) a = x.map(p => ({ t: sec(p.t ?? p.ts ?? p.time), v: N(p.v ?? p.value) })); }
                 sr[k] = a.filter(p => p.t !== null && p.v !== null).sort((x, y) => x.t - y.t);
             }
@@ -563,25 +628,38 @@
                     nodes: { A: nd(ND.a), B: nd(ND.b) }, usage: { uA: W.zone_a, uB: W.zone_b, uM: W.mist }
                 },
                 state: { mode, v: st.version, crop, custom, th, sched: st.active_schedule },
-                events: (Array.isArray(r.events) ? r.events : []).map(e => ({ ts: sec(e.ts), level: e.level, text: String(e.message ?? e.text ?? '') })),
-                history: { series: sr, usageDaily: (Array.isArray(h.water_daily) ? h.water_daily : []).map(d => ({ d: d.date, uA: d.zone_a, uB: d.zone_b, uM: d.mist })) }
+                events: (Array.isArray(r.events) ? r.events : []).map(e => ({ ts: sec(e.ts), level: e.level, text: String(e.message ?? e.text ?? '') })).filter(e => e.ts !== null && e.ts > 946684800),
+                history: { rows: Array.isArray(hs) ? hs.length : Object.keys(hs || {}).length, series: sr, usageDaily: (Array.isArray(h.water_daily) ? h.water_daily : []).map(d => ({ d: d.date, uA: d.zone_a, uB: d.zone_b, uM: d.mist })).filter(d => String(d.d).slice(0, 4) >= '2000') }
             };
         }
 
-        async function fetchPublicData(r = range) {
+        let reqId = 0;
+        function setLoading(on) {
+            document.querySelectorAll('.hist').forEach(e => e.classList.toggle('dim', on));
+            document.querySelectorAll('.tabs button').forEach(b => { const busy = on && b.classList.contains('act'); b.classList.toggle('busy', busy); b.setAttribute('aria-busy', busy); });
+            $('ld').textContent = on ? 'กำลังโหลดข้อมูล…' : '';
+        }
+        async function fetchPublicData(r = range, showLoad = false) {
+            const id = ++reqId; if (showLoad) setLoading(true);
             try {
                 const url = API_URL.includes('/exec') ? `${API_URL}${API_URL.includes('?') ? '&' : '?'}range=${r}` : API_URL;
                 const res = await fetch(url, { cache: 'no-store' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
-                last = norm(await res.json()); fail = false; render();
+                const data = norm(await res.json());
+                if (id !== reqId) return;            // ผู้ใช้เปลี่ยนช่วงเวลาไปแล้ว ทิ้งคำตอบเก่า
+                last = data; fail = false; render();
                 return last;
             } catch (err) {
+                if (id !== reqId) return;
                 console.error('ดึงข้อมูลไม่สำเร็จ:', err);
                 fail = true; render();
+            } finally {
+                if (id === reqId) setLoading(false);
             }
         }
 
         const N = v => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+        const LXF = v => N(v) === null ? ['–', ' lux'] : v >= 10000 ? [(v / 1000).toFixed(1), ' klux'] : [String(Math.round(v)), ' lux'];
         const F = (v, d = 0) => N(v) === null ? '–' : (+v).toFixed(d);
         const clamp = v => Math.max(0, Math.min(100, N(v) ?? 0));
         const tm = (t, d) => t === null || t === undefined ? '–' : new Date(t * 1000).toLocaleString('th-TH', d ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' });
@@ -620,7 +698,7 @@
             const c = s.crop || {}, th = s.th || { lo: c.lo, hi: c.hi };
             $('cName').textContent = c.n || '–';
             $('cTh').textContent = 'เริ่มรด < ' + F(c.lo) + '% หยุด ≥ ' + F(c.hi) + '%';
-            $('cT').textContent = 'อุณหภูมิสูงสุด ' + F(c.tmax) + ' °C'; $('cX').textContent = 'ชะลอรดเมื่อแสง > ' + F(N(c.lux) === null ? null : c.lux / 1000) + ' klux';
+            $('cT').textContent = 'อุณหภูมิสูงสุด ' + F(c.tmax) + ' °C'; $('cX').textContent = 'ชะลอรดเมื่อแสง > ' + LXF(c.lux).join('');
             $('cCu').textContent = (s.custom && s.custom.on && s.mode === 'manual') ? 'ตอนนี้ใช้เกณฑ์ที่ผู้ใช้ตั้งเอง: เริ่มรด < ' + F(s.custom.lo) + '% หยุด ≥ ' + F(s.custom.hi) + '%' : '';
             if (s.sched) $('cCu').textContent += ($('cCu').textContent ? ' · ' : '') + 'ตารางเวลา: ' + s.sched;
             document.querySelectorAll('.th').forEach(e => e.textContent = 'เริ่มรด < ' + F(th.lo) + '% หยุด ≥ ' + F(th.hi) + '%');
@@ -628,7 +706,7 @@
             $('sB').textContent = F(t.soilB); $('bB').style.width = clamp(t.soilB) + '%';
             $('tk').textContent = F(t.tank); $('bT').style.width = clamp(t.tank) + '%';
             const tk = N(t.tank); $('tkS').textContent = tk === null ? '' : tk < 15 ? 'น้ำต่ำ ปั๊มถูกล็อก' : dv.fill ? 'กำลังเติมน้ำ' : tk < 30 ? 'ใกล้หมด' : 'ปกติ'; $('tkS').className = tk !== null && tk < 15 ? 'alert' : '';
-            $('tp').textContent = F(t.temp, 1); $('hu').textContent = F(t.hum); $('lx').textContent = F(N(t.lux) === null ? null : t.lux / 1000, 1);
+            $('tp').textContent = F(t.temp, 1); $('hu').textContent = F(t.hum); const LX = LXF(t.lux); $('lx').textContent = LX[0]; $('lxU').textContent = LX[1];
             const names = { pump: 'ปั๊มรดน้ำ', valveA: 'วาล์วโซน A', valveB: 'วาล์วโซน B', fill: 'ปั๊มเติมน้ำเข้าถัง', mist: 'ปั๊มหมอก' };
             $('devs').textContent = ''; for (const k in names) { const sp = document.createElement('span'); sp.className = dv[k] ? 'on' : ''; const d = document.createElement('i'); d.className = 'dot'; sp.append(d, names[k] + (dv[k] ? ' (เปิด)' : ' (ปิด)')); $('devs').append(sp); }
             $('fl').textContent = F(t.flow, 1) + ' L/นาที';
@@ -646,22 +724,22 @@
             const raw = last.history.series, ref = t.ts || Math.max(0, ...Object.values(raw).flat().map(p => p.t)), cut = ref - WIN[range], sr = {};
             for (const k in raw) sr[k] = raw[k].filter(p => p.t >= cut);
             const all = Object.values(sr).flat().map(p => p.t), t0 = Math.min(...all), t1 = Math.max(...all);
-            $('x0').textContent = all.length ? tm(t0, range !== '1h') : ''; $('x1').textContent = all.length ? tm(t1, range !== '1h') : '';
+            $('x0').textContent = all.length ? tm(t0, range !== '1h') : 'ไม่พบข้อมูลย้อนหลังในช่วงนี้ (API ส่งมา ' + last.history.rows + ' แถว)'; $('x1').textContent = all.length ? tm(t1, range !== '1h') : '';
             line('gA', sr.soilA, t0, t1, 0, 100); line('gB', sr.soilB, t0, t1, 0, 100); const y = 86 - clamp(th.lo) / 100 * 80; $('gTh').setAttribute('y1', y); $('gTh').setAttribute('y2', y);
             auto('gT', 'rT', sr.temp, t0, t1, v => v.toFixed(1), ' °C'); auto('gH', 'rH', sr.hum, t0, t1, v => v.toFixed(0), ' %');
-            auto('gL', 'rL', sr.lux.length ? sr.lux.map(p => ({ t: p.t, v: p.v / 1000 })) : [], t0, t1, v => v.toFixed(0), ' klux');
+            auto('gL', 'rL', sr.lux, t0, t1, v => v.toFixed(0), ' lux');
             const days = last.history.usageDaily.slice(-7); $('days').textContent = '';
             const tot = d => (N(d.uA) || 0) + (N(d.uB) || 0) + (N(d.uM) || 0), dm = Math.max(1, ...days.map(tot));
             days.forEach(d => { const tt = tot(d), r = document.createElement('div'); r.className = 'dayrow'; const a = document.createElement('span'); a.textContent = String(d.d).slice(5, 10); const st = document.createElement('div'); st.className = 'stk'; st.style.width = tt / dm * 100 + '%';[[d.uA, 'var(--water)'], [d.uB, 'var(--leaf)'], [d.uM, 'var(--warn)']].forEach(([v, col]) => { const i = document.createElement('i'); i.style.background = col; i.style.width = (tt ? (N(v) || 0) / tt * 100 : 0) + '%'; st.append(i); }); const b = document.createElement('b'); b.textContent = tt.toFixed(1) + ' L'; r.append(a, st, b); $('days').append(r); });
             if (!days.length) $('days').textContent = 'ไม่มีข้อมูล';
-            $('raw').textContent = JSON.stringify(last.raw, null, 1).slice(0, 3000);
+            $('raw').textContent = 'จุดย้อนหลังที่อ่านได้: ' + Object.entries(last.history.series).map(([k, v]) => k + '=' + v.length).join(', ') + '\n' + JSON.stringify(last.raw, null, 1).slice(0, 3000);
         }
 
         document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
             range = b.dataset.r; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('act', x === b));
-            API_URL.includes('/exec') ? fetchPublicData(range) : render();
+            API_URL.includes('/exec') ? fetchPublicData(range, true) : render();
         });
-        fetchPublicData('24h');                          // ดึงครั้งแรกตอนเปิดเว็บ
+        fetchPublicData('24h', true);                          // ดึงครั้งแรกตอนเปิดเว็บ
         setInterval(() => fetchPublicData(range), REFRESH_MS); // อัปเดตอัตโนมัติทุก 1 นาที
     </script>
 </body>
