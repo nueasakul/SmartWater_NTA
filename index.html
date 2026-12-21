@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="utf-8">
+    <title>แดชบอร์ดน้ำอัจฉริยะ (ดูอย่างเดียว)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #eef2e6;
+            --card: #fbfcf7;
+            --ink: #1d2b1f;
+            --mute: #5d6b5c;
+            --line: #d3dbc3;
+            --water: #1e7fa8;
+            --leaf: #3f7d3a;
+            --warn: #c4631a;
+            --bad: #b3261e
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root {
+                color-scheme: dark;
+                --bg: #101a12;
+                --card: #18251b;
+                --ink: #e6efe0;
+                --mute: #9db09a;
+                --line: #2b3d2e;
+                --water: #5fc0e8;
+                --leaf: #8fd081;
+                --warn: #f0a35e;
+                --bad: #ff8a80
+            }
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Sarabun', system-ui, sans-serif;
+            line-height: 1.5
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 16px
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: end;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+        h1 {
+            font-size: 1.35rem;
+            margin: 0;
+            font-weight: 800
+        }
+
+        .sub {
+            color: var(--mute);
+            font-size: .88rem
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: .85rem;
+            font-weight: 600;
+            background: var(--leaf);
+            color: #fff
+        }
+
+        .badge.off {
+            background: var(--mute)
+        }
+
+        .badge.bad {
+            background: var(--bad)
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr))
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px
+        }
+
+        .wide {
+            grid-column: 1/-1
+        }
+
+        .card h2 {
+            font-size: 1rem;
+            margin: 0 0 6px;
+            font-weight: 600;
+            color: var(--mute)
+        }
+
+        .big {
+            font-size: 2.4rem;
+            font-weight: 800;
+            line-height: 1.1
+        }
+
+        .unit {
+            font-size: 1rem;
+            color: var(--mute);
+            font-weight: 400
+        }
+
+        .bar {
+            height: 12px;
+            border-radius: 6px;
+            background: var(--line);
+            overflow: hidden;
+            margin: 8px 0 4px
+        }
+
+        .bar>i {
+            display: block;
+            height: 100%;
+            background: var(--water);
+            transition: width .6s
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: .88rem;
+            color: var(--mute)
+        }
+
+        .trio {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px
+        }
+
+        .lbl {
+            font-size: .85rem;
+            color: var(--mute)
+        }
+
+        @media(max-width:520px) {
+            .trio .big {
+                font-size: 1.7rem
+            }
+
+            .trio .unit {
+                font-size: .8rem
+            }
+        }
+
+        .sec {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0 0;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--line)
+        }
+
+        .sec h2 {
+            margin: 0;
+            font-size: 1.15rem
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        button {
+            font: inherit;
+            font-weight: 600;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        button:focus-visible {
+            outline: 3px solid var(--water);
+            outline-offset: 2px
+        }
+
+        button.act {
+            background: var(--water);
+            color: #fff;
+            border-color: var(--water)
+        }
+
+        .dev {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 16px
+        }
+
+        .dev span {
+            font-size: .9rem
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--mute);
+            margin-right: 6px
+        }
+
+        .on .dot {
+            background: var(--leaf);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--leaf) 30%, transparent)
+        }
+
+        .alert {
+            color: var(--bad);
+            font-weight: 600
+        }
+
+        .w {
+            color: var(--warn);
+            font-weight: 600
+        }
+
+        svg {
+            width: 100%;
+            height: 90px;
+            display: block
+        }
+
+        .pipe {
+            stroke: var(--line);
+            stroke-width: 6;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .pipe.on {
+            stroke: var(--water);
+            stroke-dasharray: 8 8;
+            animation: fl .7s linear infinite
+        }
+
+        .pipe.m.on {
+            stroke: var(--leaf)
+        }
+
+        @keyframes fl {
+            to {
+                stroke-dashoffset: -16
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .pipe.on {
+                animation: none
+            }
+        }
+
+        #flow {
+            height: auto
+        }
+
+        #flow text {
+            fill: var(--ink);
+            font-size: 11px;
+            text-anchor: middle;
+            font-family: inherit
+        }
+
+        .bx {
+            fill: var(--card);
+            stroke: var(--line);
+            stroke-width: 2
+        }
+
+        .pc {
+            fill: var(--card);
+            stroke: var(--mute);
+            stroke-width: 2
+        }
+
+        .pc.on {
+            stroke: var(--leaf);
+            stroke-width: 4
+        }
+
+        .vv {
+            fill: var(--line);
+            stroke: var(--mute)
+        }
+
+        .vv.on {
+            fill: var(--leaf)
+        }
+
+        #ev {
+            max-height: 180px;
+            overflow: auto;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-size: .88rem
+        }
+
+        #ev li {
+            padding: 3px 0;
+            border-top: 1px solid var(--line)
+        }
+
+        .dayrow {
+            display: grid;
+            grid-template-columns: 64px 1fr 64px;
+            gap: 8px;
+            align-items: center;
+            font-size: .85rem;
+            margin: 3px 0
+        }
+
+        .stk {
+            display: flex;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: var(--line)
+        }
+
+        .stk i {
+            display: block;
+            height: 100%
+        }
+
+        .note {
+            margin-top: 14px;
+            font-size: .8rem;
+            color: var(--mute)
+        }
+
+        details {
+            margin-top: 10px;
+            font-size: .8rem;
+            color: var(--mute)
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 200px;
+            overflow: auto
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <div>
+                <h1>ระบบจัดการน้ำอัจฉริยะ เกษตรทฤษฎีใหม่ (ดูอย่างเดียว)</h1>
+                <div class="sub" id="upd">กำลังโหลดข้อมูล…</div>
+            </div>
+            <div><span id="conn" class="badge off">กำลังโหลด</span> <span id="mode" class="badge off">–</span></div>
+        </header>
+        <div class="grid">
+            <div class="sec wide">
+                <h2>🟢 ข้อมูลสด</h2><span class="sub">ค่าล่าสุดจากระบบ รีเฟรชทุก 1 นาที</span>
+            </div>
+            <section class="card wide">
+                <h2>พืชที่ปลูกอยู่</h2>
+                <div class="big" style="font-size:1.6rem" id="cName">–</div>
+                <div class="row" style="flex-wrap:wrap"><span id="cTh"></span><span id="cT"></span><span id="cX"></span>
+                </div>
+                <div class="row"><span id="cCu"></span></div>
+            </section>
+            <section class="card wide">
+                <h2>ท่อภาพรวมระบบ</h2><svg id="flow" viewBox="0 0 600 170" role="img" aria-label="ผังท่อน้ำ">
+                    <path id="p1" class="pipe" d="M75 95H220" />
+                    <path id="p2" class="pipe" d="M300 105H353" />
+                    <path id="p3a" class="pipe" d="M387 105H430V60H530" />
+                    <path id="p3b" class="pipe" d="M387 105H430V150H530" />
+                    <path id="p4" class="pipe m" d="M260 55V22H530" />
+                    <rect class="bx" x="5" y="75" width="70" height="40" rx="6" /><text x="40" y="99">แหล่งน้ำ</text>
+                    <rect class="bx" x="220" y="55" width="80" height="80" rx="6" />
+                    <rect id="tkR" x="222" y="133" width="76" height="0" fill="var(--water)" opacity=".55" /><text
+                        x="260" y="152">ถังสำรอง</text>
+                    <circle id="cF" class="pc" cx="150" cy="95" r="17" /><text x="150" y="99">F</text><text x="150"
+                        y="128">ปั๊มเติม</text>
+                    <circle id="cP" class="pc" cx="370" cy="105" r="17" /><text x="370" y="109">P</text><text x="370"
+                        y="138">ปั๊มรดน้ำ</text>
+                    <circle id="cM" class="pc" cx="370" cy="22" r="17" /><text x="370" y="26">M</text><text x="370"
+                        y="50">ปั๊มหมอก</text><text x="562" y="26">พ่นหมอก</text>
+                    <text x="480" y="46">วาล์ว A</text>
+                    <rect id="vA" class="vv" x="470" y="52" width="20" height="16" /><text x="480" y="138">วาล์ว
+                        B</text>
+                    <rect id="vB" class="vv" x="470" y="142" width="20" height="16" />
+                    <rect class="bx" x="530" y="45" width="65" height="30" rx="6" /><text x="562" y="64">แปลง A</text>
+                    <rect class="bx" x="530" y="135" width="65" height="30" rx="6" /><text x="562" y="154">แปลง B</text>
+                </svg>
+            </section>
+            <section class="card">
+                <h2>ความชื้นดิน โซน A (ท้ายแปลง)</h2>
+                <div class="big"><span id="sA">–</span><span class="unit"> %</span></div>
+                <div class="bar"><i id="bA"></i></div>
+                <div class="row"><span class="th"></span></div>
+            </section>
+            <section class="card">
+                <h2>ความชื้นดิน โซน B (ท้ายแปลง)</h2>
+                <div class="big"><span id="sB">–</span><span class="unit"> %</span></div>
+                <div class="bar"><i id="bB"></i></div>
+                <div class="row"><span class="th"></span></div>
+            </section>
+            <section class="card">
+                <h2>ระดับน้ำในถังสำรอง</h2>
+                <div class="big"><span id="tk">–</span><span class="unit"> %</span></div>
+                <div class="bar"><i id="bT"></i></div>
+                <div class="row"><span id="tkS"></span></div>
+            </section>
+            <section class="card wide">
+                <h2>อากาศและแสงในโรงเรือน (SHT31, BH1750)</h2>
+                <div class="trio">
+                    <div>
+                        <div class="big"><span id="tp">–</span><span class="unit"> °C</span></div>
+                        <div class="lbl">อุณหภูมิ</div>
+                    </div>
+                    <div>
+                        <div class="big"><span id="hu">–</span><span class="unit"> %</span></div>
+                        <div class="lbl">ความชื้นอากาศ</div>
+                    </div>
+                    <div>
+                        <div class="big"><span id="lx">–</span><span class="unit"> klux</span></div>
+                        <div class="lbl">ความเข้มแสง</div>
+                    </div>
+                </div>
+            </section>
+            <section class="card">
+                <h2>สถานะอุปกรณ์</h2>
+                <div class="dev" id="devs"></div>
+                <div class="row" style="margin-top:8px"><span>อัตราไหล</span><b id="fl">–</b></div>
+            </section>
+            <section class="card">
+                <h2>สถานะตัวลูก แปลง A (โซน A)</h2>
+                <div id="nA"></div>
+            </section>
+            <section class="card">
+                <h2>สถานะตัวลูก แปลง B (โซน B)</h2>
+                <div id="nB"></div>
+            </section>
+            <section class="card wide">
+                <h2>สรุปการใช้น้ำวันนี้</h2>
+                <div id="usg"></div>
+                <div class="row" style="margin-top:8px"><span>รวมน้ำที่ใช้ (รดน้ำ + หมอก)</span><b id="uT">–</b></div>
+            </section>
+            <section class="card wide">
+                <h2>บันทึกเหตุการณ์</h2>
+                <ul id="ev"></ul>
+            </section>
+            <div class="sec wide">
+                <h2>📈 ข้อมูลย้อนหลัง</h2>
+                <div class="tabs" role="group" aria-label="ช่วงเวลากราฟ"><button data-r="1h">1 ชั่วโมง</button><button
+                        data-r="24h" class="act">24 ชั่วโมง</button><button data-r="7d">7 วัน</button></div>
+            </div>
+            <section class="card wide">
+                <h2>ความชื้นดินย้อนหลัง (เขียว = A, ฟ้า = B, เส้นประ = เกณฑ์เริ่มรด)</h2><svg viewBox="0 0 300 90"
+                    preserveAspectRatio="none">
+                    <line id="gTh" x1="0" x2="300" y1="86" y2="86" stroke="var(--warn)" stroke-dasharray="4" />
+                    <polyline id="gA" fill="none" stroke="var(--leaf)" stroke-width="2" />
+                    <polyline id="gB" fill="none" stroke="var(--water)" stroke-width="2" />
+                </svg>
+                <div class="row"><span id="x0"></span><span id="x1"></span></div>
+            </section>
+            <section class="card wide">
+                <h2>ประวัติอากาศและแสง</h2>
+                <div class="trio">
+                    <div>
+                        <div class="lbl">อุณหภูมิ (°C)</div><svg viewBox="0 0 300 90" preserveAspectRatio="none">
+                            <polyline id="gT" fill="none" stroke="var(--warn)" stroke-width="2" />
+                        </svg>
+                        <div class="lbl" id="rT"></div>
+                    </div>
+                    <div>
+                        <div class="lbl">ความชื้นอากาศ (%)</div><svg viewBox="0 0 300 90" preserveAspectRatio="none">
+                            <polyline id="gH" fill="none" stroke="var(--water)" stroke-width="2" />
+                        </svg>
+                        <div class="lbl" id="rH"></div>
+                    </div>
+                    <div>
+                        <div class="lbl">ความเข้มแสง (klux)</div><svg viewBox="0 0 300 90" preserveAspectRatio="none">
+                            <polyline id="gL" fill="none" stroke="var(--leaf)" stroke-width="2" />
+                        </svg>
+                        <div class="lbl" id="rL"></div>
+                    </div>
+                </div>
+            </section>
+            <section class="card wide">
+                <h2>น้ำที่ใช้รายวัน (ฟ้า = โซน A, เขียว = โซน B, ส้ม = หมอก)</h2>
+                <div id="days"></div>
+            </section>
+        </div>
+        <p class="note">หน้านี้ดูข้อมูลอย่างเดียว ไม่มีปุ่มสั่งงานอุปกรณ์</p>
+        <details>
+            <summary>ข้อมูลดิบที่ได้รับ (สำหรับตรวจสอบ)</summary>
+            <pre id="raw"></pre>
+        </details>
+    </main>
+    <script>
+        /* ===== ตั้งค่า ===== */
+        // แนะนำให้ใช้ลิงก์ Deployment แบบ .../exec (ลิงก์ echo?user_content_key อาจหมดอายุและเลือกช่วงเวลาจากฝั่ง Script ไม่ได้)
+        const API_URL = 'https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuoRaonVrGgmTn4FogJAh34Gi10PuC-sRYFJkuefCOnFbnboMDK99cjwiWisX2ftsdyI3ycvpHcqG1mzmxhbdoTAtwT0hlI4ATMlLLttbzVpqEv9kz9YAFaCMmnABMiA3_NSq9RX2Ug1q4-MAM4kxsgI3RsoVMKGhRIZ0Zyu-62y65kQaXAHh9Nl4D9Ad_SucB0iDo2kkrX6vKMKGR2-wYemT_DImcmpxqLP9UjfTl-aP9deoi9W54hHtFWc9d6LIb00dFfGUaYmxiqV1WJxqrJuvTsxmw&lib=MM6V4KPgaVEpC6MTrW2Q0tbiO3dVEY5sC';
+        const REFRESH_MS = 60000;
+        const WIN = { '1h': 3600, '24h': 86400, '7d': 604800 };
+        /* ================== */
+
+        const $ = id => document.getElementById(id);
+        let range = '24h', last = null, fail = false;
+
+        const sec = x => { if (x === null || x === undefined || x === '') return null; if (typeof x === 'string' && isNaN(+x)) { const d = Date.parse(x); return isNaN(d) ? null : d / 1000; } x = +x; return x > 1e12 ? x / 1000 : x; };
+        const on = v => v === true || v === 1 || v === '1' || /^(on|true|open)$/i.test(String(v));
+        function norm(r) {
+            r = r || {};
+            const T = r.telemetry || {}, S = T.sensors || {}, A = T.actuators || {}, ND = T.nodes || {}, W = T.water_today_l || {}, st = r.state || {}, cr = st.crop || {}, cu = st.custom_threshold || {}, h = r.history || {};
+            const nd = n => n ? { online: n.online === true || n.online === 'true' || n.online === 1, bat: n.battery_v, sol: n.solar_v, rssi: n.rssi, age: n.age_sec } : null;
+            const md = String(st.mode || '').toLowerCase(), mode = md.includes('auto') ? 'auto' : md.includes('man') ? 'manual' : md;
+            const crop = { n: cr.name, lo: cr.start_water_pct, hi: cr.stop_water_pct, tmax: cr.max_temp_c, lux: cr.delay_lux };
+            const custom = { on: cu.enabled === true || cu.enabled === 'true', lo: cu.start_water_pct, hi: cu.stop_water_pct };
+            const th = (custom.on && mode === 'manual') ? { lo: custom.lo, hi: custom.hi } : { lo: crop.lo, hi: crop.hi };
+            const map = { soilA: 'soil_a', soilB: 'soil_b', temp: 'air_temp', hum: 'air_hum', lux: 'light_lux' }, sr = {}, hs = h.series;
+            for (const k in map) {
+                let a = [];
+                if (Array.isArray(hs)) a = hs.map(p => ({ t: sec(p.ts ?? p.t ?? p.time ?? p.timestamp), v: N(p[map[k]]) }));
+                else if (hs && typeof hs === 'object') { const x = hs[k] || hs[map[k]]; if (Array.isArray(x)) a = x.map(p => ({ t: sec(p.t ?? p.ts ?? p.time), v: N(p.v ?? p.value) })); }
+                sr[k] = a.filter(p => p.t !== null && p.v !== null).sort((x, y) => x.t - y.t);
+            }
+            return {
+                raw: r,
+                telemetry: {
+                    ts: sec(r.updated_at), soilA: S.soil_a, soilB: S.soil_b, tank: S.water_level, temp: S.air_temp, hum: S.air_hum, lux: S.light_lux, flow: S.flow_rate,
+                    devices: { pump: on(A.pump_water), valveA: on(A.valve_a), valveB: on(A.valve_b), fill: on(A.pump_refill), mist: on(A.pump_mist) },
+                    nodes: { A: nd(ND.a), B: nd(ND.b) }, usage: { uA: W.zone_a, uB: W.zone_b, uM: W.mist }
+                },
+                state: { mode, v: st.version, crop, custom, th, sched: st.active_schedule },
+                events: (Array.isArray(r.events) ? r.events : []).map(e => ({ ts: sec(e.ts), level: e.level, text: String(e.message ?? e.text ?? '') })),
+                history: { series: sr, usageDaily: (Array.isArray(h.water_daily) ? h.water_daily : []).map(d => ({ d: d.date, uA: d.zone_a, uB: d.zone_b, uM: d.mist })) }
+            };
+        }
+
+        async function fetchPublicData(r = range) {
+            try {
+                const url = API_URL.includes('/exec') ? `${API_URL}${API_URL.includes('?') ? '&' : '?'}range=${r}` : API_URL;
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                last = norm(await res.json()); fail = false; render();
+                return last;
+            } catch (err) {
+                console.error('ดึงข้อมูลไม่สำเร็จ:', err);
+                fail = true; render();
+            }
+        }
+
+        const N = v => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+        const F = (v, d = 0) => N(v) === null ? '–' : (+v).toFixed(d);
+        const clamp = v => Math.max(0, Math.min(100, N(v) ?? 0));
+        const tm = (t, d) => t === null || t === undefined ? '–' : new Date(t * 1000).toLocaleString('th-TH', d ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' });
+        const rowEl = (l, v, cls) => { const d = document.createElement('div'); d.className = 'row'; const a = document.createElement('span'), b = document.createElement('b'); a.textContent = l; b.textContent = v; if (cls) b.className = cls; d.append(a, b); return d; };
+
+        function line(id, arr, t0, t1, mn, mx) {
+            const el = $(id); if (!arr || !arr.length) { el.setAttribute('points', ''); return; }
+            const d = (mx - mn) || 1, w = (t1 - t0) || 1;
+            el.setAttribute('points', arr.map(p => ((p.t - t0) / w * 300).toFixed(1) + ',' + (86 - (p.v - mn) / d * 80).toFixed(1)).join(' '));
+        }
+        function auto(id, rid, arr, t0, t1, f, unit) {
+            if (!arr || !arr.length) { line(id, [], 0, 1, 0, 1); $(rid).textContent = 'ไม่มีข้อมูล'; return; }
+            const vs = arr.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs);
+            line(id, arr, t0, t1, mn, mx); $(rid).textContent = 'ต่ำสุด ' + f(mn) + ' / สูงสุด ' + f(mx) + unit;
+        }
+        function node(box, n) {
+            box.textContent = '';
+            if (!n) { box.append(rowEl('การเชื่อมต่อ', 'ไม่มีข้อมูล')); return; }
+            const ok = n.online !== false;
+            box.append(rowEl('การเชื่อมต่อ', ok ? 'ออนไลน์' : 'ขาดการติดต่อ', ok ? '' : 'alert'),
+                rowEl('รับข้อมูลล่าสุด', N(n.age) === null ? '–' : Math.round(n.age) + ' วินาทีที่แล้ว'),
+                rowEl('แบตเตอรี่ LiFePO4', F(n.bat, 2) + ' V'));
+            const bar = document.createElement('div'); bar.className = 'bar'; const i = document.createElement('i'); i.style.background = 'var(--leaf)'; i.style.width = clamp((n.bat - 2.8) / 0.8 * 100) + '%'; bar.append(i);
+            box.append(bar, rowEl('แผงโซลาร์', F(n.sol, 1) + ' V'), rowEl('สัญญาณ ESP-NOW', F(n.rssi) + ' dBm'));
+        }
+
+        function render() {
+            const conn = $('conn');
+            if (!last) { conn.textContent = fail ? 'เชื่อมต่อไม่ได้' : 'กำลังโหลด'; conn.className = 'badge ' + (fail ? 'bad' : 'off'); return; }
+            const t = last.telemetry, s = last.state, ev = last.events, dv = t.devices || {};
+            const age = t.ts ? Date.now() / 1000 - t.ts : null, stale = age !== null && age > 300;
+            conn.textContent = fail ? 'เชื่อมต่อไม่ได้ (แสดงข้อมูลเก่า)' : stale ? 'ข้อมูลเก่า' : 'เชื่อมต่อแล้ว';
+            conn.className = 'badge ' + ((fail || stale) ? 'bad' : '');
+            $('upd').textContent = t.ts ? 'ข้อมูลล่าสุด ' + tm(t.ts, true) + ' · รีเฟรชอัตโนมัติทุก 1 นาที' : 'ยังไม่มีข้อมูล';
+            const m = $('mode'); m.textContent = s.mode === 'auto' ? 'โหมดอัตโนมัติ' : s.mode === 'manual' ? 'โหมดกดมือ' : (s.mode || '–'); m.className = 'badge' + (s.mode === 'manual' ? ' off' : '');
+            const c = s.crop || {}, th = s.th || { lo: c.lo, hi: c.hi };
+            $('cName').textContent = c.n || '–';
+            $('cTh').textContent = 'เริ่มรด < ' + F(c.lo) + '% หยุด ≥ ' + F(c.hi) + '%';
+            $('cT').textContent = 'อุณหภูมิสูงสุด ' + F(c.tmax) + ' °C'; $('cX').textContent = 'ชะลอรดเมื่อแสง > ' + F(N(c.lux) === null ? null : c.lux / 1000) + ' klux';
+            $('cCu').textContent = (s.custom && s.custom.on && s.mode === 'manual') ? 'ตอนนี้ใช้เกณฑ์ที่ผู้ใช้ตั้งเอง: เริ่มรด < ' + F(s.custom.lo) + '% หยุด ≥ ' + F(s.custom.hi) + '%' : '';
+            if (s.sched) $('cCu').textContent += ($('cCu').textContent ? ' · ' : '') + 'ตารางเวลา: ' + s.sched;
+            document.querySelectorAll('.th').forEach(e => e.textContent = 'เริ่มรด < ' + F(th.lo) + '% หยุด ≥ ' + F(th.hi) + '%');
+            $('sA').textContent = F(t.soilA); $('bA').style.width = clamp(t.soilA) + '%';
+            $('sB').textContent = F(t.soilB); $('bB').style.width = clamp(t.soilB) + '%';
+            $('tk').textContent = F(t.tank); $('bT').style.width = clamp(t.tank) + '%';
+            const tk = N(t.tank); $('tkS').textContent = tk === null ? '' : tk < 15 ? 'น้ำต่ำ ปั๊มถูกล็อก' : dv.fill ? 'กำลังเติมน้ำ' : tk < 30 ? 'ใกล้หมด' : 'ปกติ'; $('tkS').className = tk !== null && tk < 15 ? 'alert' : '';
+            $('tp').textContent = F(t.temp, 1); $('hu').textContent = F(t.hum); $('lx').textContent = F(N(t.lux) === null ? null : t.lux / 1000, 1);
+            const names = { pump: 'ปั๊มรดน้ำ', valveA: 'วาล์วโซน A', valveB: 'วาล์วโซน B', fill: 'ปั๊มเติมน้ำเข้าถัง', mist: 'ปั๊มหมอก' };
+            $('devs').textContent = ''; for (const k in names) { const sp = document.createElement('span'); sp.className = dv[k] ? 'on' : ''; const d = document.createElement('i'); d.className = 'dot'; sp.append(d, names[k] + (dv[k] ? ' (เปิด)' : ' (ปิด)')); $('devs').append(sp); }
+            $('fl').textContent = F(t.flow, 1) + ' L/นาที';
+            const f = (i, o) => $(i).classList.toggle('on', !!o);
+            f('p1', dv.fill); f('p2', dv.pump); f('p3a', dv.pump && dv.valveA); f('p3b', dv.pump && dv.valveB); f('p4', dv.mist);
+            f('cF', dv.fill); f('cP', dv.pump); f('cM', dv.mist); f('vA', dv.valveA); f('vB', dv.valveB);
+            const lv = 76 * clamp(t.tank) / 100; $('tkR').setAttribute('y', 133 - lv); $('tkR').setAttribute('height', lv);
+            node($('nA'), (t.nodes || {}).A); node($('nB'), (t.nodes || {}).B);
+            const u = t.usage || {}, rows = [['รดน้ำโซน A', u.uA, 'var(--water)'], ['รดน้ำโซน B', u.uB, 'var(--water)'], ['พ่นหมอก', u.uM, 'var(--leaf)']], mx = Math.max(1, ...rows.map(r => N(r[1]) || 0));
+            $('usg').textContent = ''; rows.forEach(r => { $('usg').append(rowEl(r[0], F(r[1], 1) + ' ลิตร')); const b = document.createElement('div'); b.className = 'bar'; const i = document.createElement('i'); i.style.background = r[2]; i.style.width = (N(r[1]) || 0) / mx * 100 + '%'; b.append(i); $('usg').append(b); });
+            $('uT').textContent = F((N(u.uA) || 0) + (N(u.uB) || 0) + (N(u.uM) || 0), 1) + ' ลิตร';
+            $('ev').textContent = '';[...ev].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40).forEach(e => { const li = document.createElement('li'); li.textContent = tm(e.ts, true) + '  ' + e.text; if (e.level === 'alert') li.className = 'alert'; else if (e.level === 'warn') li.className = 'w'; $('ev').append(li); });
+            if (!ev.length) $('ev').textContent = 'ยังไม่มีเหตุการณ์';
+            // ประวัติ: กรองช่วงเวลาที่ฝั่งเว็บ (ใช้ได้แม้ API ไม่รับ ?range=)
+            const raw = last.history.series, ref = t.ts || Math.max(0, ...Object.values(raw).flat().map(p => p.t)), cut = ref - WIN[range], sr = {};
+            for (const k in raw) sr[k] = raw[k].filter(p => p.t >= cut);
+            const all = Object.values(sr).flat().map(p => p.t), t0 = Math.min(...all), t1 = Math.max(...all);
+            $('x0').textContent = all.length ? tm(t0, range !== '1h') : ''; $('x1').textContent = all.length ? tm(t1, range !== '1h') : '';
+            line('gA', sr.soilA, t0, t1, 0, 100); line('gB', sr.soilB, t0, t1, 0, 100); const y = 86 - clamp(th.lo) / 100 * 80; $('gTh').setAttribute('y1', y); $('gTh').setAttribute('y2', y);
+            auto('gT', 'rT', sr.temp, t0, t1, v => v.toFixed(1), ' °C'); auto('gH', 'rH', sr.hum, t0, t1, v => v.toFixed(0), ' %');
+            auto('gL', 'rL', sr.lux.length ? sr.lux.map(p => ({ t: p.t, v: p.v / 1000 })) : [], t0, t1, v => v.toFixed(0), ' klux');
+            const days = last.history.usageDaily.slice(-7); $('days').textContent = '';
+            const tot = d => (N(d.uA) || 0) + (N(d.uB) || 0) + (N(d.uM) || 0), dm = Math.max(1, ...days.map(tot));
+            days.forEach(d => { const tt = tot(d), r = document.createElement('div'); r.className = 'dayrow'; const a = document.createElement('span'); a.textContent = String(d.d).slice(5, 10); const st = document.createElement('div'); st.className = 'stk'; st.style.width = tt / dm * 100 + '%';[[d.uA, 'var(--water)'], [d.uB, 'var(--leaf)'], [d.uM, 'var(--warn)']].forEach(([v, col]) => { const i = document.createElement('i'); i.style.background = col; i.style.width = (tt ? (N(v) || 0) / tt * 100 : 0) + '%'; st.append(i); }); const b = document.createElement('b'); b.textContent = tt.toFixed(1) + ' L'; r.append(a, st, b); $('days').append(r); });
+            if (!days.length) $('days').textContent = 'ไม่มีข้อมูล';
+            $('raw').textContent = JSON.stringify(last.raw, null, 1).slice(0, 3000);
+        }
+
+        document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+            range = b.dataset.r; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('act', x === b));
+            API_URL.includes('/exec') ? fetchPublicData(range) : render();
+        });
+        fetchPublicData('24h');                          // ดึงครั้งแรกตอนเปิดเว็บ
+        setInterval(() => fetchPublicData(range), REFRESH_MS); // อัปเดตอัตโนมัติทุก 1 นาที
+    </script>
+</body>
+
+</html>
